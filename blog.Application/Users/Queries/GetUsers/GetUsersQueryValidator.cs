@@ -10,6 +10,9 @@ namespace blog.Application.Users.Queries.GetUsers
             RuleFor(x => x.ActorId)
                 .NotEmpty();
 
+            RuleFor(x => x.Term)
+                .MaximumLength(256);
+
             RuleFor(x => x.Paging)
                 .SetValidator(new PagedRequestValidator());
 

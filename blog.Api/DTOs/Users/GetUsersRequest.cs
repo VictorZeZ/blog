@@ -5,6 +5,7 @@ namespace blog.Api.DTOs.Users
 {
     public class GetUsersRequest
     {
+        public string? Term { get; init; }
         public UserSortBy SortBy { get; init; } = UserSortBy.Newest;
         public UserFilter Filter { get; init; } = UserFilter.All;
         public TriStateFilter Banned { get; init; } = TriStateFilter.All;

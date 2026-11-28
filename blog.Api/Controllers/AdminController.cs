@@ -27,6 +27,7 @@ namespace blog.Api.Controllers
             var query = new GetUsersQuery
             {
                 ActorId = CurrentUserId,
+                Term = request.Term,
                 Paging = paging,
                 SortBy = request.SortBy,
                 Filter = request.Filter,

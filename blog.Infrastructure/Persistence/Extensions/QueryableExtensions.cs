@@ -2,6 +2,7 @@
 using blog.Domain.Posts.Common;
 using blog.Domain.Posts.Entities;
 using blog.Domain.Posts.Enums;
+using blog.Domain.Users.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace blog.Infrastructure.Persistence.Extensions
@@ -61,5 +62,16 @@ namespace blog.Infrastructure.Persistence.Extensions
 
         public static IQueryable<Post> WhereMatchesSearchTerm(this IQueryable<Post> query, string term)
             => query.Where(x => x.SearchVector.Matches(EF.Functions.PlainToTsQuery("english", term)));
+
+        public static IQueryable<User> WhereMatchesSearchTerm(this IQueryable<User> query, string term, bool includeEmail)
+        {
+            var pattern = LikePattern.Contains(term);
+
+            return includeEmail
+                ? query.Where(x =>
+                    EF.Functions.ILike(EF.Property<string>(x, "FullNameSearch"), pattern) ||
+                    EF.Functions.ILike(x.Email, pattern))
+                : query.Where(x => EF.Functions.ILike(EF.Property<string>(x, "FullNameSearch"), pattern));
+        }
     }
 }

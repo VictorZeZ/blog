@@ -23,7 +23,7 @@ namespace blog.Infrastructure.Repositories
         public async Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
             => await context.Users.FirstOrDefaultAsync(x => x.Email == EmailNormalizer.Normalize(email), ct);
 
-        public async Task<PagedResult<User>> GetAllAsync(PagedRequest paging, UserSortBy sortBy, UserFilter filter, TriStateFilter banned, TriStateFilter deleted, TriStateFilter emailConfirmed, TriStateFilter twoFactorEnabled, CancellationToken ct = default)
+        public async Task<PagedResult<UserWithPostCount>> GetAllAsync(PagedRequest paging, UserSortBy sortBy, UserFilter filter, TriStateFilter banned, TriStateFilter deleted, TriStateFilter emailConfirmed, TriStateFilter twoFactorEnabled, string? term = null, CancellationToken ct = default)
         {
             var query = context.Users.AsQueryable();
 
@@ -64,15 +64,30 @@ namespace blog.Infrastructure.Repositories
                 _ => query
             };
 
+            if (!string.IsNullOrWhiteSpace(term))
+                query = query.WhereMatchesSearchTerm(term, includeEmail: true);
+
             query = sortBy switch
             {
-                UserSortBy.Oldest => query.OrderBy(x => x.CreatedAt),
-                UserSortBy.HighestLevel => query.OrderByDescending(x => x.Level),
-                UserSortBy.LowestLevel => query.OrderBy(x => x.Level),
-                _ => query.OrderByDescending(x => x.CreatedAt)
+                UserSortBy.Oldest => query.OrderBy(x => x.CreatedAt).ThenBy(x => x.Id),
+                UserSortBy.HighestLevel => query.OrderByDescending(x => x.Level).ThenByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id),
+                UserSortBy.LowestLevel => query.OrderBy(x => x.Level).ThenByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id),
+                _ => query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
             };
 
-            return await query.ToPagedResultAsync(paging, ct);
+            var projected = query.Select(x => new UserWithPostCount(
+                x.Id.Value,
+                x.Email,
+                EF.Property<string>(x, "FullNameSearch"),
+                x.Level,
+                x.IsBanned,
+                x.IsDeleted,
+                x.IsEmailConfirmed,
+                x.TwoFactorEnabled,
+                x.CreatedAt,
+                x.Posts.Count(p => p.Status == PostStatus.Published)));
+
+            return await projected.ToPagedResultAsync(paging, ct);
         }
 
         public async Task<bool> ExistsByEmailAsync(string email, CancellationToken ct = default)
@@ -80,19 +95,13 @@ namespace blog.Infrastructure.Repositories
 
         public async Task<PagedResult<UserSearchResult>> SearchAsync(PagedRequest paging, string term, bool isElevatedActor, CancellationToken ct = default)
         {
-            var pattern = LikePattern.Contains(term);
-
             var query = context.Users
                 .Where(x => !x.IsDeleted && !x.IsBanned);
 
             if (!isElevatedActor)
                 query = query.Where(x => x.Level != UserLevel.Normal);
 
-            query = isElevatedActor
-                ? query.Where(x =>
-                    EF.Functions.ILike(EF.Property<string>(x, "FullNameSearch"), pattern) ||
-                    EF.Functions.ILike(x.Email, pattern))
-                : query.Where(x => EF.Functions.ILike(EF.Property<string>(x, "FullNameSearch"), pattern));
+            query = query.WhereMatchesSearchTerm(term, includeEmail: isElevatedActor);
 
             var projected = query
                 .OrderByDescending(x => x.CreatedAt)

@@ -9,6 +9,7 @@ namespace blog.Application.Users.Queries.GetUsers
     public class GetUsersQuery : IRequest<PagedResult<GetUsersResponse>>, IRequireActorLevel
     {
         public Guid ActorId { get; init; }
+        public string? Term { get; init; }
         public PagedRequest Paging { get; init; } = new();
         public UserSortBy SortBy { get; init; } = UserSortBy.Newest;
         public UserFilter Filter { get; init; } = UserFilter.All;

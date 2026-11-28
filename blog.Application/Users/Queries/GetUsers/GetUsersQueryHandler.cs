@@ -16,12 +16,13 @@ namespace blog.Application.Users.Queries.GetUsers
                 request.Deleted,
                 request.EmailConfirmed,
                 request.TwoFactorEnabled,
+                request.Term,
                 cancellationToken);
 
             return new PagedResult<GetUsersResponse>(
                 result.Items.Select(u => new GetUsersResponse
                 {
-                    Id = u.Id.Value,
+                    Id = u.Id,
                     Email = u.Email,
                     FullName = u.FullName,
                     Level = u.Level,
@@ -29,7 +30,8 @@ namespace blog.Application.Users.Queries.GetUsers
                     IsDeleted = u.IsDeleted,
                     IsEmailConfirmed = u.IsEmailConfirmed,
                     TwoFactorEnabled = u.TwoFactorEnabled,
-                    CreatedAt = u.CreatedAt
+                    CreatedAt = u.CreatedAt,
+                    PublishedPostsCount = u.PublishedPostsCount
                 }),
                 result.TotalCount,
                 result.Page,
