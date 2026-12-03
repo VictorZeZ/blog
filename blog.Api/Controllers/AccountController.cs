@@ -8,6 +8,7 @@ using blog.Application.Users.Commands.DeleteAccount;
 using blog.Application.Users.Commands.ResendChangeEmailCode;
 using blog.Application.Users.Commands.TwoFactor;
 using blog.Application.Users.Commands.UpdateUser;
+using blog.Application.Users.Queries.GetPendingChangeEmail;
 using blog.Application.Users.Queries.GetUserById;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -128,6 +129,15 @@ namespace blog.Api.Controllers
             var command = new ResendChangeEmailCodeCommand { UserId = CurrentUserId };
             var result = await Mediator.Send(command, ct);
             return Ok(result);
+        }
+
+        [HttpGet("me/change-email")]
+        public async Task<IActionResult> GetPendingChangeEmail(CancellationToken ct)
+        {
+            var query = new GetPendingChangeEmailQuery { UserId = CurrentUserId };
+
+            var result = await Mediator.Send(query, ct);
+            return result is null ? NoContent() : Ok(result);
         }
     }
 }
