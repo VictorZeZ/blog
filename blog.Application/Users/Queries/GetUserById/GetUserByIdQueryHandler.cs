@@ -17,10 +17,14 @@ namespace blog.Application.Users.Queries.GetUserById
             {
                 Id = user.Id.Value,
                 Email = user.Email,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
                 FullName = user.FullName,
                 Level = user.Level,
                 IsBanned = user.IsBanned,
                 IsDeleted = user.IsDeleted,
+                IsEmailConfirmed = user.IsEmailConfirmed,
+                TwoFactorEnabled = user.TwoFactorEnabled,
                 CreatedAt = user.CreatedAt,
                 UpdatedAt = user.UpdatedAt
             };
