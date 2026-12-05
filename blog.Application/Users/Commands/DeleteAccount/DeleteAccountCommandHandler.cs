@@ -20,6 +20,9 @@ namespace blog.Application.Users.Commands.DeleteAccount
 
             user.EnsureActive();
 
+            if (user.IsOwner())
+                throw new ForbiddenException("delete_owner_account");
+
             var activeTokens = await refreshTokenRepository.GetActiveByUserIdAsync(userId, cancellationToken);
 
             foreach (var token in activeTokens)
