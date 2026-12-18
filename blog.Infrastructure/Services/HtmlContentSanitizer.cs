@@ -22,7 +22,7 @@ namespace blog.Infrastructure.Services
 
         private static readonly string[] PermittedAttributes =
         [
-            "href", "title", "target", "src", "alt", "width", "height", "colspan", "rowspan", "style", "class"
+            "href", "title", "target", "src", "alt", "width", "height", "colspan", "rowspan", "style", "class", "data-align", "colwidth"
         ];
 
         private static readonly string[] PermittedCssProperties = ["text-align", "color", "background-color"];
@@ -79,6 +79,9 @@ namespace blog.Infrastructure.Services
             }
 
             RestrictClasses(element);
+
+            RestrictAttribute(element, "data-align", ["img"], ImageAlignment());
+            RestrictAttribute(element, "colwidth", ["td", "th"], ColumnWidths());
         }
 
         private static void RestrictClasses(IElement element)
@@ -99,5 +102,10 @@ namespace blog.Infrastructure.Services
 
         [GeneratedRegex("^language-[a-z0-9_+#-]{1,30}$", RegexOptions.IgnoreCase)]
         private static partial Regex CodeLanguageClass();
+        [GeneratedRegex(@"\A(left|center|right)\z")]
+        private static partial Regex ImageAlignment();
+
+        [GeneratedRegex(@"\A[0-9]{1,4}(,[0-9]{1,4}){0,99}\z")]
+        private static partial Regex ColumnWidths();
     }
 }
