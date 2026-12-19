@@ -19,6 +19,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace blog.Api.Controllers
 {
     [Authorize]
+    [ResponseCache(NoStore = true)]
     public class AdminController(IMediator mediator) : ApiController(mediator)
     {
         [HttpGet("users")]

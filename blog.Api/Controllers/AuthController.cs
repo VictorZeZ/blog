@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace blog.Api.Controllers
 {
+    [ResponseCache(NoStore = true)]
     public class AuthController(IMediator mediator) : ApiController(mediator)
     {
         [HttpPost("register")]
