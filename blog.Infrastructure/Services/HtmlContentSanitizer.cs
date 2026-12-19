@@ -84,6 +84,15 @@ namespace blog.Infrastructure.Services
             RestrictAttribute(element, "colwidth", ["td", "th"], ColumnWidths());
         }
 
+        private static void RestrictAttribute(IElement element, string attributeName, string[] allowedElements, Regex allowedValuePattern)
+        {
+            if (element.GetAttribute(attributeName) is not { } value)
+                return;
+
+            if (!allowedElements.Contains(element.LocalName) || !allowedValuePattern.IsMatch(value))
+                element.RemoveAttribute(attributeName);
+        }
+
         private static void RestrictClasses(IElement element)
         {
             var value = element.GetAttribute("class");
